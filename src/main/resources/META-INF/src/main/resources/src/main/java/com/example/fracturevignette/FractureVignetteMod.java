@@ -60,7 +60,7 @@ public class FractureVignetteMod {
             }
 
             float smooth = fade * fade * (3.0f - 2.0f * fade);
-            int alpha = (int) (200.0f * smooth);
+            int alpha = (int) (245.0f * smooth);
 
             int r = 12;
             int g = 46;
@@ -68,8 +68,10 @@ public class FractureVignetteMod {
 
             float cx = width * 0.5f;
             float cy = height * 0.5f;
-            float rx = cx * 0.62f;
-            float ry = cy * 0.62f;
+            float rx = cx * 0.68f;
+            float ry = cy * 0.68f;
+            float orx = width * 0.72f;
+            float ory = height * 0.72f;
             int segments = 32;
 
             Matrix4f matrix = graphics.pose().last().pose();
@@ -98,10 +100,10 @@ public class FractureVignetteMod {
                 float ix1 = cx + cos1 * rx;
                 float iy1 = cy + sin1 * ry;
 
-                float ox0 = cx + cos0 * width;
-                float oy0 = cy + sin0 * height;
-                float ox1 = cx + cos1 * width;
-                float oy1 = cy + sin1 * height;
+                float ox0 = cx + cos0 * orx;
+                float oy0 = cy + sin0 * ory;
+                float ox1 = cx + cos1 * orx;
+                float oy1 = cy + sin1 * ory;
 
                 buf.vertex(matrix, ix0, iy0, 0).color(r, g, b, 0).endVertex();
                 buf.vertex(matrix, ix1, iy1, 0).color(r, g, b, 0).endVertex();
