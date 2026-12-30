@@ -1,7 +1,13 @@
 package com.example.fracturevignette;
 
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
@@ -9,6 +15,7 @@ import net.minecraftforge.client.gui.overlay.ForgeGui;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.joml.Matrix4f;
 
 @Mod(FractureVignetteMod.MOD_ID)
 public class FractureVignetteMod {
@@ -19,6 +26,9 @@ public class FractureVignetteMod {
 
     @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
     public static class ClientEvents {
+        private static float fade = 0.0f;
+        private static long lastNanos = -1L;
+
         @SubscribeEvent
         public static void onRegisterOverlays(RegisterGuiOverlaysEvent event) {
             event.registerAbove(VanillaGuiOverlay.VIGNETTE.id(), "fracture_vignette", ClientEvents::renderVignette);
@@ -26,28 +36,81 @@ public class FractureVignetteMod {
 
         private static void renderVignette(ForgeGui gui, GuiGraphics graphics, float partialTick, int width, int height) {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player == null || !mc.player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+            long now = System.nanoTime();
+            float dt = (lastNanos < 0L) ? 0.0f : Math.min(0.1f, (now - lastNanos) / 1_000_000_000.0f);
+            lastNanos = now;
+
+            if (mc.player == null) {
+                fade = 0.0f;
                 return;
             }
 
-            double time = (mc.level != null ? mc.level.getGameTime() + partialTick : 0.0);
-            double wave = (Math.sin(time * 0.15) + 1.0) * 0.5;
-            int maxAlpha = (int) (35 + wave * 155);
+            boolean hasSlowness = mc.player.hasEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            float target = hasSlowness ? 1.0f : 0.0f;
+            float speed = hasSlowness ? 2.5f : 1.0f;
 
-            int edge = Math.max(24, Math.min(width, height) / 5);
-            int transparent = 0x008B0000;
-            int edgeColor = (maxAlpha << 24) | 0x008B0000;
-
-            graphics.fillGradient(0, 0, width, edge, edgeColor, transparent);
-            graphics.fillGradient(0, height - edge, width, height, transparent, edgeColor);
-
-            for (int i = 0; i < edge; i++) {
-                float ratio = 1.0f - ((float) i / edge);
-                int alpha = (int) (maxAlpha * ratio * ratio * 0.65f);
-                int col = (alpha << 24) | 0x008B0000;
-                graphics.fill(i, 0, i + 1, height, col);
-                graphics.fill(width - i - 1, 0, width - i, height, col);
+            if (fade < target) {
+                fade = Math.min(target, fade + dt * speed);
+            } else if (fade > target) {
+                fade = Math.max(target, fade - dt * speed);
             }
+
+            if (fade <= 0.001f) {
+                return;
+            }
+
+            float smooth = fade * fade * (3.0f - 2.0f * fade);
+            int alpha = (int) (200.0f * smooth);
+
+            int r = 12;
+            int g = 46;
+            int b = 22;
+
+            float cx = width * 0.5f;
+            float cy = height * 0.5f;
+            float rx = cx * 0.62f;
+            float ry = cy * 0.62f;
+            int segments = 32;
+
+            Matrix4f matrix = graphics.pose().last().pose();
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            RenderSystem.setShader(GameRenderer::getPositionColorShader);
+
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder buf = tesselator.getBuilder();
+            buf.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
+
+            for (int i = 0; i < segments; i++) {
+                double a0 = (Math.PI * 2.0 * i) / segments;
+                double a1 = (Math.PI * 2.0 * (i + 1)) / segments;
+
+                float cos0 = (float) Math.cos(a0);
+                float sin0 = (float) Math.sin(a0);
+                float cos1 = (float) Math.cos(a1);
+                float sin1 = (float) Math.sin(a1);
+
+                float ix0 = cx + cos0 * rx;
+                float iy0 = cy + sin0 * ry;
+                float ix1 = cx + cos1 * rx;
+                float iy1 = cy + sin1 * ry;
+
+                float ox0 = cx + cos0 * width;
+                float oy0 = cy + sin0 * height;
+                float ox1 = cx + cos1 * width;
+                float oy1 = cy + sin1 * height;
+
+                buf.vertex(matrix, ix0, iy0, 0).color(r, g, b, 0).endVertex();
+                buf.vertex(matrix, ox0, oy0, 0).color(r, g, b, alpha).endVertex();
+                buf.vertex(matrix, ox1, oy1, 0).color(r, g, b, alpha).endVertex();
+
+                buf.vertex(matrix, ix0, iy0, 0).color(r, g, b, 0).endVertex();
+                buf.vertex(matrix, ox1, oy1, 0).color(r, g, b, alpha).endVertex();
+                buf.vertex(matrix, ix1, iy1, 0).color(r, g, b, 0).endVertex();
+            }
+
+            tesselator.end();
+            RenderSystem.disableBlend();
         }
     }
 }
