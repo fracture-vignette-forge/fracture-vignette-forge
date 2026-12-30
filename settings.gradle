@@ -6,13 +6,10 @@ pluginManagement {
             url = uri('https://' + 'maven' + '.minecraftforge.net/')
         }
     }
-    resolutionStrategy {
-        eachPlugin {
-            if (requested.id.id == 'net.minecraftforge.gradle') {
-                useModule("net.minecraftforge.gradle:ForgeGradle:${requested.version}")
-            }
-        }
-    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.7.0'
 }
 
 rootProject.name = 'fracture_vignette'
