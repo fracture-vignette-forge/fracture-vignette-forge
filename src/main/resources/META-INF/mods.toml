@@ -1,0 +1,23 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="fracture_vignette"
+version="1.0.0"
+displayName="Fracture Vignette"
+description='''Shows a pulsing dark-red vignette while affected by Slowness.'''
+
+[[dependencies.fracture_vignette]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.fracture_vignette]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
