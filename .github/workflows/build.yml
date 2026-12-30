@@ -10,6 +10,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Normalize paths
+        run: |
+          mkdir -p src/main/resources/META-INF src/main/java/com/example/fracturevignette
+          MODS_FILE=$(find . -name "mods.toml" | head -n 1)
+          if [ -n "$MODS_FILE" ] && [ "$MODS_FILE" != "./src/main/resources/META-INF/mods.toml" ]; then
+            cp "$MODS_FILE" src/main/resources/META-INF/mods.toml
+          fi
+          PACK_FILE=$(find . -name "pack.mcmeta" | head -n 1)
+          if [ -n "$PACK_FILE" ] && [ "$PACK_FILE" != "./src/main/resources/pack.mcmeta" ]; then
+            cp "$PACK_FILE" src/main/resources/pack.mcmeta
+          fi
+          JAVA_FILE=$(find . -name "FractureVignetteMod.java" | head -n 1)
+          if [ -n "$JAVA_FILE" ] && [ "$JAVA_FILE" != "./src/main/java/com/example/fracturevignette/FractureVignetteMod.java" ]; then
+            cp "$JAVA_FILE" src/main/java/com/example/fracturevignette/FractureVignetteMod.java
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -18,7 +33,9 @@ jobs:
         with:
           gradle-version: '8.8'
       - name: Build jar
-        run: gradle build --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" -Dorg.gradle.internal.http.connectionTimeout=30000 -Dorg.gradle.internal.http.socketTimeout=30000
+        run: |
+          gradle build --no-daemon -Dorg.gradle.java.home="$JAVA_HOME" -Dorg.gradle.internal.http.connectionTimeout=30000 -Dorg.gradle.internal.http.socketTimeout=30000
+          jar tf build/libs/fracture_vignette-1.0.0.jar
       - uses: actions/upload-artifact@v4
         with:
           name: fracture-vignette-jar
