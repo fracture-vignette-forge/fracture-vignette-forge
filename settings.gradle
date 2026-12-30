@@ -3,7 +3,14 @@ pluginManagement {
         gradlePluginPortal()
         maven {
             name = 'MinecraftForge'
-            url = 'https://minecraftforge.net'
+            url = uri('https://' + 'maven' + '.minecraftforge.net/')
+        }
+    }
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == 'net.minecraftforge.gradle') {
+                useModule("net.minecraftforge.gradle:ForgeGradle:${requested.version}")
+            }
         }
     }
 }
