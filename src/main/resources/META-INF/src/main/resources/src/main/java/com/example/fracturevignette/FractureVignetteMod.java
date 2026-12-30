@@ -62,9 +62,9 @@ public class FractureVignetteMod {
             float smooth = fade * fade * (3.0f - 2.0f * fade);
             int alpha = (int) (245.0f * smooth);
 
-            int r = 12;
-            int g = 46;
-            int b = 22;
+            int r = 46;
+            int g = 88;
+            int b = 14;
 
             float cx = width * 0.5f;
             float cy = height * 0.5f;
