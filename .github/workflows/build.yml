@@ -21,7 +21,7 @@ jobs:
           if [ -n "$PACK_FILE" ] && [ "$PACK_FILE" != "./src/main/resources/pack.mcmeta" ]; then
             cp "$PACK_FILE" src/main/resources/pack.mcmeta
           fi
-          JAVA_FILE=$(find . -name "FractureVignetteMod.java" | head -n 1)
+          JAVA_FILE=$(find . -name "FractureVignetteMod.java" ! -path "./src/main/java/com/example/fracturevignette/FractureVignetteMod.java" | head -n 1)
           if [ -n "$JAVA_FILE" ] && [ "$JAVA_FILE" != "./src/main/java/com/example/fracturevignette/FractureVignetteMod.java" ]; then
             cp "$JAVA_FILE" src/main/java/com/example/fracturevignette/FractureVignetteMod.java
           fi
