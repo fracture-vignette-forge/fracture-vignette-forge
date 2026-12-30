@@ -75,7 +75,10 @@ public class FractureVignetteMod {
             Matrix4f matrix = graphics.pose().last().pose();
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
+            RenderSystem.disableDepthTest();
+            RenderSystem.disableCull();
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
+            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
 
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder buf = tesselator.getBuilder();
@@ -101,15 +104,17 @@ public class FractureVignetteMod {
                 float oy1 = cy + sin1 * height;
 
                 buf.vertex(matrix, ix0, iy0, 0).color(r, g, b, 0).endVertex();
-                buf.vertex(matrix, ox0, oy0, 0).color(r, g, b, alpha).endVertex();
+                buf.vertex(matrix, ix1, iy1, 0).color(r, g, b, 0).endVertex();
                 buf.vertex(matrix, ox1, oy1, 0).color(r, g, b, alpha).endVertex();
 
                 buf.vertex(matrix, ix0, iy0, 0).color(r, g, b, 0).endVertex();
                 buf.vertex(matrix, ox1, oy1, 0).color(r, g, b, alpha).endVertex();
-                buf.vertex(matrix, ix1, iy1, 0).color(r, g, b, 0).endVertex();
+                buf.vertex(matrix, ox0, oy0, 0).color(r, g, b, alpha).endVertex();
             }
 
             tesselator.end();
+            RenderSystem.enableCull();
+            RenderSystem.enableDepthTest();
             RenderSystem.disableBlend();
         }
     }
